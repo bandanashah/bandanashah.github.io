@@ -55,9 +55,6 @@ document.addEventListener("DOMContentLoaded", () => {
   );
   revealEls.forEach((el) => revealObserver.observe(el));
 
-  // Print / save as PDF
-  document.getElementById("printBtn").addEventListener("click", () => window.print());
-
   // Contact form: simple validation, then open the user's email client
   const form = document.getElementById("contactForm");
   const status = document.getElementById("formStatus");
