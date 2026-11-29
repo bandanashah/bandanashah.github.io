@@ -311,8 +311,11 @@ h1 {
   .footer-inner { flex-direction: column; gap: 8px; }
 }
 
+.print-only { display: none; }
+
 /* Print: clean one-column CV */
 @media print {
+  .print-only { display: list-item; }
   .site-header, .actions, .contact-form, .site-footer .links { display: none; }
   body { font-size: 12px; }
   .intro { padding: 0 0 16px; grid-template-columns: 1fr 130px; gap: 24px; }
