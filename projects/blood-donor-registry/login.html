@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login · Blood Donor Registry</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="auth">
+    <form class="panel auth-card" id="loginForm" novalidate>
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 18 24" aria-hidden="true"><path d="M9 0S0 10.2 0 15.5a9 9 0 0 0 18 0C18 10.2 9 0 9 0Z" fill="#a4161a"/></svg>
+        Blood Donor Registry
+      </a>
+
+      <div>
+        <h1>Admin sign in</h1>
+        <p class="sub">Manage the donor list.</p>
+      </div>
+
+      <p class="form-error" id="errorMsg" role="alert" hidden>Incorrect username or password.</p>
+
+      <div class="field">
+        <label for="username">Username</label>
+        <input class="input" id="username" type="text" autocomplete="username" required autofocus>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input class="input" id="password" type="password" autocomplete="current-password" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+
+      <p class="auth-back"><a href="index.html">Back to donor search</a></p>
+    </form>
+  </main>
+
+  <script>
+    // NOTE: this is a client-side check only, fine for a demo/class project.
+    // Anyone can read these values in the page source. A real deployment needs a server.
+    const ADMIN_USER = "admin";
+    const ADMIN_PASS = "admin123";
+
+    if (sessionStorage.getItem("bdr.admin") === "1") {
+      location.replace("admin.html");
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const user = document.getElementById("username");
+      const pass = document.getElementById("password");
+      const error = document.getElementById("errorMsg");
+
+      if (user.value.trim() === ADMIN_USER && pass.value === ADMIN_PASS) {
+        sessionStorage.setItem("bdr.admin", "1");
+        location.href = "admin.html";
+      } else {
+        error.hidden = false;
+        pass.value = "";
+        pass.focus();
+      }
+    });
+  </script>
+
+</body>
+</html>

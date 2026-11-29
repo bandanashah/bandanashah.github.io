@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donors · Admin · Blood Donor Registry</title>
+  <meta name="robots" content="noindex">
+  <script>
+    // Redirect before anything renders if not signed in.
+    if (sessionStorage.getItem("bdr.admin") !== "1") location.replace("login.html");
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <script src="common.js" defer></script>
+  <script src="sample-data.js" defer></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+
+  <header class="site-header admin-header">
+    <div class="container">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 18 24" aria-hidden="true"><path d="M9 0S0 10.2 0 15.5a9 9 0 0 0 18 0C18 10.2 9 0 9 0Z" fill="#a4161a"/></svg>
+        Blood Donor Registry
+      </a>
+      <nav class="nav" aria-label="Admin">
+        <a href="index.html">Public search</a>
+        <button type="button" id="logoutBtn">Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <div class="page-title">
+      <h1>Donors</h1>
+      <dl class="stats">
+        <div><dt>Registered</dt><dd id="statTotal">0</dd></div>
+        <div><dt>Available</dt><dd id="statAvailable">0</dd></div>
+        <div><dt>Resting</dt><dd id="statResting">0</dd></div>
+      </dl>
+    </div>
+
+    <div class="admin-grid">
+      <form class="panel donor-form" id="donorForm">
+        <h2 id="formTitle">Add donor</h2>
+
+        <div class="field">
+          <label for="donorName">Full name</label>
+          <input class="input" id="donorName" type="text" autocomplete="off" required>
+        </div>
+
+        <div class="field">
+          <label for="bloodGroup">Blood group</label>
+          <select class="input" id="bloodGroup" required>
+            <option value="">Select</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="location">District or city</label>
+          <input class="input" id="location" type="text" list="places" autocomplete="off" required>
+          <datalist id="places"></datalist>
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input class="input" id="phone" type="tel" inputmode="tel" placeholder="98XXXXXXXX"
+                 pattern="[0-9+\-\s]{7,15}" title="7–15 digits" required>
+        </div>
+
+        <div class="field">
+          <label for="donationDate">Last donation</label>
+          <input class="input" id="donationDate" type="date">
+          <span class="hint">Leave empty if they have never donated.</span>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="cancelEdit" hidden>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitBtn">Add donor</button>
+        </div>
+        <p class="form-msg" id="formMsg" role="status"></p>
+      </form>
+
+      <section class="panel list-panel" aria-label="Donor list">
+        <div class="list-tools">
+          <input class="input" id="filterText" type="search" placeholder="Search name, phone or location" aria-label="Search donors">
+          <select class="input" id="filterGroup" aria-label="Filter by blood group">
+            <option value="">All groups</option>
+          </select>
+          <select class="input" id="filterStatus" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="available">Available</option>
+            <option value="resting">Resting</option>
+          </select>
+        </div>
+
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Donor</th>
+              <th>Group</th>
+              <th>Location</th>
+              <th>Last donation</th>
+              <th>Status</th>
+              <th><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="donorRows"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+</body>
+</html>

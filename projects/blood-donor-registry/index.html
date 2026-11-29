@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find a Blood Donor · Blood Donor Registry</title>
+  <meta name="description" content="Find blood donors in Nepal who are currently eligible to donate, by blood group and district.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="stylesheet" href="style.css">
+  <script src="common.js" defer></script>
+  <script src="sample-data.js" defer></script>
+  <script src="search.js" defer></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 18 24" aria-hidden="true"><path d="M9 0S0 10.2 0 15.5a9 9 0 0 0 18 0C18 10.2 9 0 9 0Z" fill="#a4161a"/></svg>
+        Blood Donor Registry
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html" aria-current="page">Find donors</a>
+        <a href="login.html">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <h1>Find a blood donor near you</h1>
+      <p>Search registered donors across Nepal by blood group and district. Only donors whose last donation was at least 90 days ago are listed.</p>
+    </section>
+
+    <form class="panel search" id="searchForm" role="search">
+      <div>
+        <div class="search-head">
+          <span class="label" id="groupLabel">Blood group needed</span>
+          <button type="button" class="link-btn" id="resetBtn">Reset</button>
+        </div>
+        <fieldset class="group-picker" id="groupPicker" aria-labelledby="groupLabel"></fieldset>
+      </div>
+
+      <div class="search-row">
+        <div class="field">
+          <label for="location">District or city</label>
+          <input class="input" id="location" type="search" list="places" placeholder="e.g. Kathmandu" autocomplete="off">
+          <datalist id="places"></datalist>
+        </div>
+        <label class="checkbox">
+          <input type="checkbox" id="compatible">
+          <span>Include compatible groups</span>
+        </label>
+      </div>
+    </form>
+
+    <section class="results" aria-live="polite">
+      <div class="results-head">
+        <h2 id="resultsTitle">Available donors</h2>
+        <p id="resultsCount"></p>
+      </div>
+      <div class="panel">
+        <ul class="donor-list" id="donorList"></ul>
+      </div>
+    </section>
+
+    <section class="notes" aria-label="Eligibility information">
+      <div>
+        <h3>90-day interval</h3>
+        <p>A donor must wait at least three months between whole blood donations. Donors inside that window are hidden automatically.</p>
+      </div>
+      <div>
+        <h3>Compatible groups</h3>
+        <p>Turn on “Include compatible groups” to also see donors whose red cells are safe for the patient — for example, O− and O+ for an O+ patient.</p>
+      </div>
+      <div>
+        <h3>Before you call</h3>
+        <p>Donors are volunteers. Have the patient’s name, hospital and required units ready, and confirm the request with the hospital’s blood bank.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Blood Donor Registry · Demo version, sample data is stored only in this browser ·
+      <a href="https://github.com/bandanashah/blood-donor-registry">Source code</a>
+    </div>
+  </footer>
+
+</body>
+</html>
