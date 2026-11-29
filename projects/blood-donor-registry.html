@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blood Donor Registry System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+  :root {
+    --red:    #C0392B;
+    --red2:   #922B21;
+    --red-lt: #FDECEA;
+    --green:  #1E8449;
+    --grn-lt: #EAFAF1;
+    --amber:  #B7950B;
+    --amb-lt: #FEF9E7;
+    --bg:     #F8F9FA;
+    --card:   #FFFFFF;
+    --border: #E8ECF0;
+    --txt:    #1A1D23;
+    --muted:  #6B7280;
+    --radius: 14px;
+    --shadow: 0 2px 16px rgba(0,0,0,.08);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--txt);
+    min-height: 100vh;
+  }
+
+  /* ── NAV ─────────────────────────────────────────────── */
+  nav {
+    background: var(--red);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky; top:0; z-index:100;
+    box-shadow: 0 2px 12px rgba(192,57,43,.35);
+  }
+  .nav-logo { color:#fff; font-family:'Playfair Display',serif; font-size:20px; cursor:pointer; display:flex; align-items:center; gap:8px; }
+  .nav-links { display:flex; gap:4px; }
+  .nav-btn {
+    background: rgba(255,255,255,.15);
+    border: none; color:#fff; padding:7px 16px;
+    border-radius: 8px; cursor:pointer; font-size:14px;
+    font-family:'DM Sans',sans-serif; font-weight:500;
+    transition: background .2s;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,.25); }
+  .nav-btn.active { background: rgba(255,255,255,.30); }
+
+  /* ── PAGES ─────────────────────────────────────────────── */
+  .page { display:none; }
+  .page.active { display:block; }
+
+  /* ── HERO ─────────────────────────────────────────────── */
+  .hero {
+    background: linear-gradient(135deg, var(--red) 0%, var(--red2) 100%);
+    padding: 48px 32px 40px;
+    text-align: center;
+    color: #fff;
+  }
+  .hero h1 { font-family:'Playfair Display',serif; font-size:36px; margin-bottom:8px; }
+  .hero p { font-size:15px; opacity:.85; margin-bottom:32px; }
+
+  .search-bar {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    max-width: 620px;
+    margin: 0 auto;
+    display: flex; gap:12px; flex-wrap:wrap; align-items:flex-end;
+    box-shadow: 0 8px 32px rgba(0,0,0,.18);
+  }
+  .search-bar select, .search-bar input {
+    flex:1; min-width:150px;
+    padding: 10px 14px; border: 2px solid var(--border);
+    border-radius: 9px; font-size:14px; font-family:'DM Sans',sans-serif;
+    color: var(--txt); background:#fff;
+    transition: border-color .2s;
+  }
+  .search-bar select:focus, .search-bar input:focus { border-color:var(--red); outline:none; }
+
+  /* ── BUTTONS ─────────────────────────────────────────── */
+  .btn {
+    padding: 10px 20px; border:none; border-radius:9px;
+    font-family:'DM Sans',sans-serif; font-weight:600; font-size:14px;
+    cursor:pointer; text-decoration:none; display:inline-flex;
+    align-items:center; gap:6px; transition: filter .2s, transform .1s;
+  }
+  .btn:active { transform:scale(.97); }
+  .btn:hover  { filter:brightness(.92); }
+  .btn-red    { background:var(--red);   color:#fff; }
+  .btn-green  { background:#27AE60;      color:#fff; }
+  .btn-blue   { background:#2980B9;      color:#fff; }
+  .btn-orange { background:#E67E22;      color:#fff; }
+  .btn-gray   { background:#95A5A6;      color:#fff; }
+  .btn-sm     { padding:6px 12px; font-size:13px; border-radius:7px; }
+
+  /* ── CONTAINER ─────────────────────────────────────────── */
+  .container { max-width:1100px; margin:0 auto; padding:28px 24px; }
+
+  /* ── STAT CARDS ─────────────────────────────────────────── */
+  .stats { display:flex; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
+  .stat {
+    background:var(--card); border-radius:var(--radius);
+    padding:20px 28px; flex:1; min-width:140px;
+    box-shadow:var(--shadow); border-top:4px solid var(--red);
+    text-align:center;
+  }
+  .stat .num { font-size:34px; font-weight:700; color:var(--red); }
+  .stat .num.green { color:var(--green); }
+  .stat .num.orange { color:#E67E22; }
+  .stat .lbl { font-size:13px; color:var(--muted); margin-top:4px; }
+
+  /* ── TABLE CARD ─────────────────────────────────────────── */
+  .card {
+    background:var(--card); border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:hidden; margin-bottom:24px;
+  }
+  .card-header {
+    padding:16px 24px; display:flex; align-items:center;
+    justify-content:space-between; border-bottom:1px solid var(--border);
+  }
+  .card-header h2 { font-size:17px; font-weight:600; }
+
+  table { width:100%; border-collapse:collapse; }
+  thead { background:var(--red); color:#fff; }
+  thead th { padding:12px 16px; text-align:left; font-size:13px; font-weight:600; }
+  tbody tr { border-bottom:1px solid #F3F4F6; transition:background .15s; }
+  tbody tr:last-child { border-bottom:none; }
+  tbody tr:hover { background:#FFF8F8; }
+  tbody td { padding:12px 16px; font-size:14px; }
+
+  /* ── BADGES ─────────────────────────────────────────────── */
+  .badge {
+    display:inline-block; padding:4px 11px; border-radius:20px;
+    font-size:12px; font-weight:600;
+  }
+  .badge-blood { background:var(--red-lt); color:var(--red); border:1px solid #F1948A; }
+  .badge-avail { background:var(--grn-lt); color:var(--green); border:1px solid #82E0AA; }
+  .badge-notav { background:var(--amb-lt); color:var(--amber); border:1px solid #F7DC6F; }
+
+  /* ── FORM CARD ─────────────────────────────────────────── */
+  .form-wrap { max-width:520px; margin:24px auto; }
+  .form-card {
+    background:var(--card); border-radius:var(--radius);
+    padding:32px; box-shadow:var(--shadow);
+  }
+  .form-card h2 { font-size:20px; color:var(--red); margin-bottom:22px; font-weight:700; }
+  .fg { margin-bottom:16px; }
+  .fg label { display:block; font-size:13px; font-weight:600; color:#4B5563; margin-bottom:6px; }
+  .fg input, .fg select {
+    width:100%; padding:10px 14px; border:2px solid var(--border);
+    border-radius:9px; font-size:14px; font-family:'DM Sans',sans-serif;
+    transition:border-color .2s; background:#fff; color:var(--txt);
+  }
+  .fg input:focus, .fg select:focus { border-color:var(--red); outline:none; }
+  .fg small { font-size:12px; color:var(--muted); margin-top:4px; display:block; }
+  .form-actions { display:flex; gap:10px; margin-top:22px; }
+
+  /* ── LOGIN ─────────────────────────────────────────────── */
+  .login-wrap {
+    min-height:calc(100vh - 60px);
+    display:flex; align-items:center; justify-content:center;
+    padding:24px;
+  }
+  .login-box {
+    background:var(--card); border-radius:var(--radius);
+    padding:40px 36px; width:100%; max-width:380px;
+    box-shadow:0 4px 24px rgba(0,0,0,.12); text-align:center;
+  }
+  .login-box .icon { font-size:48px; margin-bottom:12px; }
+  .login-box h2 { font-family:'Playfair Display',serif; color:var(--red); font-size:24px; margin-bottom:6px; }
+  .login-box p  { color:var(--muted); font-size:14px; margin-bottom:24px; }
+  .login-err { background:var(--red-lt); color:var(--red); border:1px solid #F1948A; border-radius:8px; padding:10px 14px; margin-bottom:16px; font-size:14px; }
+
+  /* ── FLASH ─────────────────────────────────────────────── */
+  .flash { padding:12px 18px; border-radius:9px; margin-bottom:20px; font-size:14px; display:flex; align-items:center; gap:8px; }
+  .flash-success { background:var(--grn-lt); color:var(--green); border:1px solid #82E0AA; }
+  .flash-error   { background:var(--red-lt); color:var(--red);   border:1px solid #F1948A; }
+
+  /* ── EMPTY ─────────────────────────────────────────────── */
+  .empty { text-align:center; padding:56px 24px; color:var(--muted); }
+  .empty .eicon { font-size:52px; margin-bottom:14px; }
+  .empty p { font-size:15px; }
+
+  /* ── FOOTER ─────────────────────────────────────────────── */
+  footer { text-align:center; padding:28px; color:var(--muted); font-size:13px; border-top:1px solid var(--border); }
+
+  /* ── MODAL confirm ─────────────────────────────────────── */
+  .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:200; align-items:center; justify-content:center; }
+  .overlay.show { display:flex; }
+  .modal { background:#fff; border-radius:var(--radius); padding:28px 32px; max-width:360px; width:90%; text-align:center; }
+  .modal h3 { font-size:18px; margin-bottom:10px; }
+  .modal p  { color:var(--muted); font-size:14px; margin-bottom:22px; }
+  .modal-btns { display:flex; gap:10px; justify-content:center; }
+
+  /* ── INFO TILES on home ────────────────────────────────── */
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:28px; }
+  .tile {
+    background:var(--card); border-radius:var(--radius); padding:24px 20px;
+    box-shadow:var(--shadow); text-align:center; border-bottom:3px solid var(--red);
+  }
+  .tile .ticon { font-size:34px; margin-bottom:10px; }
+  .tile h3 { font-size:15px; font-weight:600; margin-bottom:6px; }
+  .tile p  { font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ── NAVBAR ─────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">🩸 Blood Donor Registry</div>
+  <div class="nav-links">
+    <button class="nav-btn active" id="nb-home"  onclick="showPage('home')">🔍 Search</button>
+    <button class="nav-btn"        id="nb-admin" onclick="showPage('login')">🔐 Admin</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- PAGE: HOME / SEARCH                                               -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <h1>🩸 Find a Blood Donor</h1>
+    <p>Search for available blood donors by blood group and location in Nepal.<br>Only donors eligible to donate (3-month rule) are shown.</p>
+    <div class="search-bar">
+      <select id="s-bg">
+        <option value="">-- Any Blood Group --</option>
+        <option>A+</option><option>A-</option>
+        <option>B+</option><option>B-</option>
+        <option>O+</option><option>O-</option>
+        <option>AB+</option><option>AB-</option>
+      </select>
+      <input id="s-loc" type="text" placeholder="Enter city / district...">
+      <button class="btn btn-red" onclick="searchDonors()">🔍 Search</button>
+      <button class="btn btn-gray" onclick="clearSearch()">✖ Clear</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="search-results" style="display:none">
+      <div class="card">
+        <div class="card-header">
+          <h2 id="results-title">Search Results</h2>
+          <span id="results-count" style="color:var(--muted);font-size:14px;"></span>
+        </div>
+        <div id="results-body"></div>
+      </div>
+    </div>
+
+    <div id="home-default">
+      <div class="tiles">
+        <div class="tile"><div class="ticon">🩸</div><h3>Search by Blood Group</h3><p>Find A+, B-, O+ and all other blood types instantly.</p></div>
+        <div class="tile"><div class="ticon">📍</div><h3>Filter by Location</h3><p>Find donors in your city or district across Nepal.</p></div>
+        <div class="tile"><div class="ticon">✅</div><h3>Only Available Donors</h3><p>Search results show only currently eligible donors.</p></div>
+        <div class="tile"><div class="ticon">⏱️</div><h3>3-Month Rule Applied</h3><p>Donors who gave blood recently are automatically excluded.</p></div>
+      </div>
+    </div>
+  </div>
+  <footer>Blood Donor Registry System © 2024 — Purbanchal University, Computer Engineering</footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- PAGE: ADMIN LOGIN                                                 -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div id="page-login" class="page">
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="icon">🔐</div>
+      <h2>Admin Login</h2>
+      <p>Enter your credentials to manage donors</p>
+      <div id="login-err" class="login-err" style="display:none"></div>
+      <div class="fg" style="text-align:left">
+        <label>Username</label>
+        <input id="l-user" type="text" placeholder="admin">
+      </div>
+      <div class="fg" style="text-align:left">
+        <label>Password</label>
+        <input id="l-pass" type="password" placeholder="••••••••"
+               onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn btn-red" style="width:100%;justify-content:center;margin-top:8px" onclick="doLogin()">Login →</button>
+      <p style="margin-top:14px;color:var(--muted);font-size:13px">Default: admin / admin123</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- PAGE: ADMIN DASHBOARD                                             -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div id="page-dashboard" class="page">
+  <div class="container">
+    <div id="flash-msg" style="display:none"></div>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="st-total">0</div><div class="lbl">Total Donors</div></div>
+      <div class="stat"><div class="num green" id="st-avail">0</div><div class="lbl">Available Now</div></div>
+      <div class="stat"><div class="num orange" id="st-notav">0</div><div class="lbl">Not Available</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>🩸 All Donors</h2>
+        <button class="btn btn-green btn-sm" onclick="showPage('add')">+ Add New Donor</button>
+      </div>
+      <div id="dashboard-body"></div>
+    </div>
+  </div>
+  <footer>Blood Donor Registry System © 2024</footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- PAGE: ADD DONOR                                                   -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div id="page-add" class="page">
+  <div class="form-wrap">
+    <div class="form-card">
+      <h2>➕ Add New Donor</h2>
+      <div class="fg"><label>Full Name *</label><input id="a-name" type="text" placeholder="e.g. Ram Sharma"></div>
+      <div class="fg">
+        <label>Blood Group *</label>
+        <select id="a-bg">
+          <option value="">-- Select --</option>
+          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+          <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+        </select>
+      </div>
+      <div class="fg"><label>Location (City / District) *</label><input id="a-loc" type="text" placeholder="e.g. Biratnagar"></div>
+      <div class="fg"><label>Phone Number *</label><input id="a-phone" type="text" placeholder="e.g. 9812345678"></div>
+      <div class="fg">
+        <label>Last Donation Date</label>
+        <input id="a-date" type="date">
+        <small>Leave empty if the donor has never donated before.</small>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-green" onclick="addDonor()">✔ Add Donor</button>
+        <button class="btn btn-gray"  onclick="showPage('dashboard')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- PAGE: EDIT DONOR                                                  -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div id="page-edit" class="page">
+  <div class="form-wrap">
+    <div class="form-card">
+      <h2>✏️ Edit Donor</h2>
+      <input type="hidden" id="e-id">
+      <div class="fg"><label>Full Name *</label><input id="e-name" type="text"></div>
+      <div class="fg">
+        <label>Blood Group *</label>
+        <select id="e-bg">
+          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+          <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+        </select>
+      </div>
+      <div class="fg"><label>Location *</label><input id="e-loc" type="text"></div>
+      <div class="fg"><label>Phone *</label><input id="e-phone" type="text"></div>
+      <div class="fg">
+        <label>Last Donation Date</label>
+        <input id="e-date" type="date">
+        <small>Leave empty if never donated.</small>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-blue"  onclick="saveEdit()">💾 Save Changes</button>
+        <button class="btn btn-gray"  onclick="showPage('dashboard')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CONFIRM MODAL ─────────────────────────────────────────────────── -->
+<div class="overlay" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">Are you sure?</h3>
+    <p  id="modal-msg"></p>
+    <div class="modal-btns">
+      <button class="btn btn-red"  id="modal-confirm">Confirm</button>
+      <button class="btn btn-gray" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<script>
+// ── DATA STORE ────────────────────────────────────────────────────────
+let donors = [
+  { id:1,  name:"Ram Sharma",    blood_group:"O+",  location:"Biratnagar", phone:"9812345678", last_donated:"2024-01-10" },
+  { id:2,  name:"Sita Devi",     blood_group:"A+",  location:"Biratnagar", phone:"9823456789", last_donated:"2023-09-01" },
+  { id:3,  name:"Hari Thapa",    blood_group:"B+",  location:"Kathmandu",  phone:"9834567890", last_donated:null },
+  { id:4,  name:"Gita Karki",    blood_group:"O-",  location:"Pokhara",    phone:"9845678901", last_donated:"2023-08-15" },
+  { id:5,  name:"Bikash Rai",    blood_group:"AB+", location:"Biratnagar", phone:"9856789012", last_donated:null },
+  { id:6,  name:"Anita Gurung",  blood_group:"A-",  location:"Kathmandu",  phone:"9867890123", last_donated:"2024-02-20" },
+  { id:7,  name:"Sunil Magar",   blood_group:"B-",  location:"Dharan",     phone:"9878901234", last_donated:null },
+  { id:8,  name:"Puja Shrestha", blood_group:"AB-", location:"Pokhara",    phone:"9889012345", last_donated:"2023-07-05" },
+  { id:9,  name:"Rohan Basnet",  blood_group:"O+",  location:"Dharan",     phone:"9811111111", last_donated:null },
+  { id:10, name:"Mina Tamang",   blood_group:"A+",  location:"Biratnagar", phone:"9822222222", last_donated:"2024-03-01" },
+  { id:11, name:"Arun Limbu",    blood_group:"B+",  location:"Itahari",    phone:"9833333333", last_donated:null },
+  { id:12, name:"Priya Yadav",   blood_group:"O-",  location:"Kathmandu",  phone:"9844444444", last_donated:"2023-12-10" },
+];
+let nextId = 13;
+let loggedIn = false;
+
+// ── AVAILABILITY ──────────────────────────────────────────────────────
+function isAvailable(last_donated) {
+  if (!last_donated) return true;
+  const diff = (new Date() - new Date(last_donated)) / (1000 * 60 * 60 * 24);
+  return diff >= 90;
+}
+
+// ── PAGE NAVIGATION ───────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  // nav highlight
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (name === 'home') document.getElementById('nb-home').classList.add('active');
+  if (name === 'login' || name === 'dashboard' || name === 'add' || name === 'edit')
+    document.getElementById('nb-admin').classList.add('active');
+  // render content
+  if (name === 'dashboard') renderDashboard();
+  window.scrollTo(0,0);
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────────────
+function doLogin() {
+  const u = document.getElementById('l-user').value;
+  const p = document.getElementById('l-pass').value;
+  if (u === 'admin' && p === 'admin123') {
+    loggedIn = true;
+    document.getElementById('login-err').style.display = 'none';
+    document.getElementById('l-user').value = '';
+    document.getElementById('l-pass').value = '';
+    showPage('dashboard');
+  } else {
+    const err = document.getElementById('login-err');
+    err.textContent = '❌ Invalid username or password!';
+    err.style.display = 'block';
+  }
+}
+
+// ── SEARCH ────────────────────────────────────────────────────────────
+function searchDonors() {
+  const bg  = document.getElementById('s-bg').value;
+  const loc = document.getElementById('s-loc').value.trim().toLowerCase();
+
+  const results = donors.filter(d => {
+    const matchBg  = !bg  || d.blood_group === bg;
+    const matchLoc = !loc || d.location.toLowerCase().includes(loc);
+    return matchBg && matchLoc && isAvailable(d.last_donated);
+  });
+
+  document.getElementById('home-default').style.display = 'none';
+  document.getElementById('search-results').style.display = 'block';
+
+  let title = 'Search Results';
+  if (bg)  title += ` — Blood Group: <strong>${bg}</strong>`;
+  if (loc) title += ` in <strong>${document.getElementById('s-loc').value.trim()}</strong>`;
+  document.getElementById('results-title').innerHTML = title;
+  document.getElementById('results-count').textContent = `${results.length} donor(s) found`;
+
+  if (results.length === 0) {
+    document.getElementById('results-body').innerHTML = `
+      <div class="empty"><div class="eicon">😔</div>
+      <p>No available donors found.<br>Try a different blood group or location.</p></div>`;
+    return;
+  }
+
+  let html = `<table><thead><tr>
+    <th>#</th><th>Name</th><th>Blood Group</th><th>Location</th><th>Phone</th><th>Status</th>
+  </tr></thead><tbody>`;
+  results.forEach((d,i) => {
+    html += `<tr>
+      <td>${i+1}</td>
+      <td><strong>${d.name}</strong></td>
+      <td><span class="badge badge-blood">${d.blood_group}</span></td>
+      <td>${d.location}</td>
+      <td>📞 ${d.phone}</td>
+      <td><span class="badge badge-avail">✅ Available</span></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('results-body').innerHTML = html;
+}
+
+function clearSearch() {
+  document.getElementById('s-bg').value  = '';
+  document.getElementById('s-loc').value = '';
+  document.getElementById('search-results').style.display = 'none';
+  document.getElementById('home-default').style.display = 'block';
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────
+function renderDashboard() {
+  const avail = donors.filter(d => isAvailable(d.last_donated)).length;
+  document.getElementById('st-total').textContent = donors.length;
+  document.getElementById('st-avail').textContent = avail;
+  document.getElementById('st-notav').textContent = donors.length - avail;
+
+  if (donors.length === 0) {
+    document.getElementById('dashboard-body').innerHTML =
+      `<div class="empty"><div class="eicon">📋</div><p>No donors yet. <a href="#" onclick="showPage('add')">Add the first donor</a>.</p></div>`;
+    return;
+  }
+
+  let html = `<table><thead><tr>
+    <th>#</th><th>Name</th><th>Blood Group</th><th>Location</th>
+    <th>Phone</th><th>Last Donated</th><th>Status</th><th>Actions</th>
+  </tr></thead><tbody>`;
+  donors.forEach((d,i) => {
+    const av = isAvailable(d.last_donated);
+    html += `<tr>
+      <td>${i+1}</td>
+      <td><strong>${d.name}</strong></td>
+      <td><span class="badge badge-blood">${d.blood_group}</span></td>
+      <td>${d.location}</td>
+      <td>${d.phone}</td>
+      <td>${d.last_donated || '<span style="color:var(--muted)">Never donated</span>'}</td>
+      <td><span class="badge ${av?'badge-avail':'badge-notav'}">${av?'✅ Available':'❌ Not Available'}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-blue btn-sm"   onclick="editDonor(${d.id})">Edit</button>
+        <button class="btn btn-orange btn-sm" onclick="confirmDonate(${d.id},'${d.name}')">Donated</button>
+        <button class="btn btn-gray btn-sm"   onclick="confirmDelete(${d.id},'${d.name}')">Delete</button>
+      </td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('dashboard-body').innerHTML = html;
+}
+
+// ── ADD DONOR ─────────────────────────────────────────────────────────
+function addDonor() {
+  const name  = document.getElementById('a-name').value.trim();
+  const bg    = document.getElementById('a-bg').value;
+  const loc   = document.getElementById('a-loc').value.trim();
+  const phone = document.getElementById('a-phone').value.trim();
+  const date  = document.getElementById('a-date').value || null;
+
+  if (!name || !bg || !loc || !phone) {
+    alert('Please fill all required fields!'); return;
+  }
+  donors.push({ id:nextId++, name, blood_group:bg, location:loc, phone, last_donated:date });
+  // clear form
+  ['a-name','a-loc','a-phone','a-date'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('a-bg').value = '';
+  flash(`Donor ${name} added successfully! ✅`, 'success');
+  showPage('dashboard');
+}
+
+// ── EDIT DONOR ────────────────────────────────────────────────────────
+function editDonor(id) {
+  const d = donors.find(x => x.id === id);
+  document.getElementById('e-id').value    = id;
+  document.getElementById('e-name').value  = d.name;
+  document.getElementById('e-bg').value    = d.blood_group;
+  document.getElementById('e-loc').value   = d.location;
+  document.getElementById('e-phone').value = d.phone;
+  document.getElementById('e-date').value  = d.last_donated || '';
+  showPage('edit');
+}
+
+function saveEdit() {
+  const id    = parseInt(document.getElementById('e-id').value);
+  const name  = document.getElementById('e-name').value.trim();
+  const bg    = document.getElementById('e-bg').value;
+  const loc   = document.getElementById('e-loc').value.trim();
+  const phone = document.getElementById('e-phone').value.trim();
+  const date  = document.getElementById('e-date').value || null;
+
+  if (!name || !bg || !loc || !phone) { alert('Please fill all required fields!'); return; }
+  const d = donors.find(x => x.id === id);
+  d.name = name; d.blood_group = bg; d.location = loc; d.phone = phone; d.last_donated = date;
+  flash(`Donor ${name} updated successfully! 💾`, 'success');
+  showPage('dashboard');
+}
+
+// ── DELETE & DONATE CONFIRM ───────────────────────────────────────────
+let pendingAction = null;
+
+function confirmDelete(id, name) {
+  document.getElementById('modal-title').textContent = 'Delete Donor?';
+  document.getElementById('modal-msg').textContent   = `Are you sure you want to remove ${name} from the registry?`;
+  document.getElementById('modal-confirm').onclick   = () => { deleteDonor(id, name); closeModal(); };
+  document.getElementById('modal').classList.add('show');
+}
+
+function confirmDonate(id, name) {
+  document.getElementById('modal-title').textContent = 'Mark as Donated?';
+  document.getElementById('modal-msg').textContent   = `Mark ${name} as donated today? They will be unavailable for the next 3 months.`;
+  document.getElementById('modal-confirm').onclick   = () => { markDonated(id, name); closeModal(); };
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+
+function deleteDonor(id, name) {
+  donors = donors.filter(d => d.id !== id);
+  flash(`Donor ${name} removed. 🗑️`, 'success');
+  renderDashboard();
+}
+
+function markDonated(id, name) {
+  const d = donors.find(x => x.id === id);
+  d.last_donated = new Date().toISOString().split('T')[0];
+  flash(`${name} marked as donated today. ❌ Not available for 3 months.`, 'success');
+  renderDashboard();
+}
+
+// ── FLASH MESSAGE ─────────────────────────────────────────────────────
+function flash(msg, type) {
+  const el = document.getElementById('flash-msg');
+  el.className = `flash flash-${type}`;
+  el.textContent = msg;
+  el.style.display = 'flex';
+  setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
+// ── CLOSE MODAL ON OVERLAY CLICK ─────────────────────────────────────
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
