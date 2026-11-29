@@ -39,7 +39,7 @@
         <p class="role">Software Engineer</p>
         <p class="lead">
           Third-year Computer Engineering student at Purbanchal University School of
-          Engineering, Biratnagar. I build practical web applications with Python and Flask,
+          Engineering, Biratnagar. I build practical applications with Python, Flask and C++,
           and I'm open to internships and entry-level roles related to my coursework.
         </p>
         <ul class="meta">
@@ -63,7 +63,7 @@
       <div class="section-body">
         <p>
           I enjoy turning everyday problems into simple, working software. My projects so far
-          focus on replacing manual record-keeping with clean, easy-to-use web systems,
+          focus on replacing manual record-keeping with clean, easy-to-use systems,
           from student records to blood donor management.
         </p>
         <p>
@@ -95,7 +95,10 @@
         <article class="entry">
           <div class="entry-head">
             <h3>Blood Donor Registry System</h3>
-            <a class="entry-link" href="projects/blood-donor-registry.html" target="_blank" rel="noopener">View demo &rarr;</a>
+            <span class="entry-links">
+              <a class="entry-link" href="projects/blood-donor-registry.html" target="_blank" rel="noopener">Demo</a>
+              <a class="entry-link" href="https://github.com/bandanashah/blood-donor-registry" target="_blank" rel="noopener">Code</a>
+            </span>
           </div>
           <p class="org">Python · Flask · SQLite · HTML · CSS</p>
           <ul>
@@ -107,14 +110,16 @@
 
         <article class="entry">
           <div class="entry-head">
-            <h3>Student Information System</h3>
-            <span class="date">Semester V project</span>
+            <h3>Student Management System</h3>
+            <span class="entry-links">
+              <a class="entry-link" href="https://github.com/bandanashah/student-management-system" target="_blank" rel="noopener">Code</a>
+            </span>
           </div>
-          <p class="org">Python · Flask · SQLite · Jinja2 · HTML · CSS</p>
+          <p class="org">C++ · File handling</p>
           <ul>
-            <li>Team project to replace manual student record-keeping with a central web system.</li>
-            <li>Modules for students, attendance, marks and grades, fees, notices and reports.</li>
-            <li>Role-based dashboards for admins, teachers and students, with session-based login and password hashing.</li>
+            <li>Menu-driven console application to add, view, update and delete student records.</li>
+            <li>Search by ID or by name (case-insensitive), sort alphabetically, and view age statistics.</li>
+            <li>Input validation for unique IDs and ages; records saved to and loaded from a file automatically.</li>
           </ul>
         </article>
 
@@ -219,10 +224,20 @@
             <input type="email" id="email" name="email" required>
           </div>
           <div class="field">
+            <label for="reason">Reason</label>
+            <select id="reason" name="reason">
+              <option value="internship">Internship opportunity</option>
+              <option value="job">Job opportunity</option>
+              <option value="project">Project collaboration</option>
+              <option value="general" selected>General enquiry</option>
+            </select>
+          </div>
+          <div class="field">
             <label for="message">Message</label>
             <textarea id="message" name="message" rows="5" required></textarea>
           </div>
-          <button type="submit" class="btn btn-primary">Send message</button>
+          <button type="submit" class="btn btn-primary">Continue in Gmail</button>
+          <p class="form-note">Opens a pre-filled email in Gmail. Review it there and press Send from your own account.</p>
           <p class="form-status" id="formStatus" role="status"></p>
         </form>
       </div>

@@ -78,15 +78,68 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const name = form.name.value.trim();
-    const email = form.email.value.trim();
-    const message = form.message.value.trim();
-    const subject = encodeURIComponent("Enquiry from " + name);
-    const body = encodeURIComponent(message + "\n\n— " + name + " (" + email + ")");
+    const name = form.elements.name.value.trim();
+    const email = form.elements.email.value.trim();
+    const message = form.elements.message.value.trim();
+    const reason = form.elements.reason.value;
 
-    window.location.href = `mailto:bandanashah39@gmail.com?subject=${subject}&body=${body}`;
+    // Preset template, chosen by the "Reason" field
+    const templates = {
+      internship: {
+        subject: "Internship opportunity for Bandana Shah",
+        intro: "I came across your CV website and would like to discuss an internship opportunity with you.",
+      },
+      job: {
+        subject: "Job opportunity for Bandana Shah",
+        intro: "I came across your CV website and would like to discuss a job opportunity with you.",
+      },
+      project: {
+        subject: "Project collaboration with Bandana Shah",
+        intro: "I came across your CV website and would like to discuss a possible project collaboration.",
+      },
+      general: {
+        subject: "Enquiry from your CV website",
+        intro: "I came across your CV website and wanted to get in touch.",
+      },
+    };
+    const t = templates[reason] || templates.general;
+
+    const subject = `${t.subject} – from ${name}`;
+    const body = [
+      "Hello Bandana,",
+      "",
+      t.intro,
+      "",
+      message,
+      "",
+      "Best regards,",
+      name,
+      email,
+      "",
+      "—",
+      "Sent via bandanashah.github.io",
+    ].join("\n");
+
+    const to = "bandanashah39@gmail.com";
+    const gmailUrl =
+      "https://mail.google.com/mail/?view=cm&fs=1" +
+      "&to=" + encodeURIComponent(to) +
+      "&su=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(body);
+    const mailtoUrl =
+      "mailto:" + to +
+      "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(body);
+
+    // Open Gmail compose in a new tab; if the browser blocks it, use this tab
+    const win = window.open(gmailUrl, "_blank");
+    if (win) win.opener = null;
+    else window.location.href = gmailUrl;
+
     status.classList.remove("error");
-    status.textContent = "Thanks — your email client should open now.";
+    status.innerHTML =
+      'Gmail opened in a new tab — review the email and press Send. ' +
+      'Not using Gmail? <a href="' + mailtoUrl + '">Open in your email app</a> instead.';
     form.reset();
   });
 });
